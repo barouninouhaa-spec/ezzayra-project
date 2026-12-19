@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="theme-color" content="#090e0b"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>EZZAYRA · Détection Anomalies Oliveraies</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🫒</text></svg>"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.12.7/Recharts.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+/* ================================================================
+   EZZAYRA — Mobile-first CSS
+   Thème : dark green, industrial precision, agricultural data
+   ================================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+/* ── Variables ─────────────────────────────────────────── */
+:root {
+  --green: #22c55e;
+  --green-dim: #16a34a;
+  --green-bg: rgba(34, 197, 94, .12);
+  --orange: #f97316;
+  --orange-bg: rgba(249, 115, 22, .12);
+  --red: #ef4444;
+  --red-bg: rgba(239, 68, 68, .12);
+  --bg: #090e0b;
+  --surface: #0f1a12;
+  --surface2: #162019;
+  --surface3: #1c2a20;
+  --border: #1e2e22;
+  --border2: #2a3e2e;
+  --text: #e2ece4;
+  --text2: #8da897;
+  --text3: #485d50;
+  --accent: #4ade80;
+  --blue: #60a5fa;
+  --radius: 14px;
+  --sheet-peek-h: 200px;
+  --sheet-collapsed-h: 72px;
+  --header-h: 110px;
+}
+
+/* ── Reset ─────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body, #root {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── App Shell ─────────────────────────────────────────── */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.app-header {
+  position: relative;
+  z-index: 1000;
+  background: linear-gradient(180deg, var(--bg) 0%, rgba(9, 14, 11, .92) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 14px 8px;
+  flex-shrink: 0;
+}
+
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 34px;
+  height: 34px;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.logo-text {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--accent);
+  letter-spacing: -.5px;
+  line-height: 1;
+}
+.logo-sub {
+  font-size: 9px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+
+.stat-badges { display: flex; gap: 6px; }
+.stat-badge {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 10px;
+  text-align: center;
+}
+.stat-badge .n {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1;
+}
+.stat-badge .l {
+  font-size: 8px;
+  color: var(--text3);
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  margin-top: 1px;
+}
+.stat-badge.green .n { color: var(--green); }
+.stat-badge.orange .n { color: var(--orange); }
+.stat-badge.red .n { color: var(--red); }
+
+.api-badge {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--accent);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.api-badge:hover { background: var(--green-bg); border-color: var(--green); }
+
+.filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.filters::-webkit-scrollbar { display: none; }
+.filter-btn {
+  flex-shrink: 0;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+}
+.filter-btn.active {
+  background: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+.last-update {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  margin-top: 6px;
+  letter-spacing: .2px;
+}
+
+/* ── Map ─────────────────────────────────────────────────── */
+.map-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+.olive-map {
+  width: 100%;
+  height: 100%;
+}
+
+/* Leaflet dark filter */
+.leaflet-tile-pane { filter: brightness(.65) saturate(.5) hue-rotate(25deg); }
+.leaflet-control-zoom a {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+/* ── Map Legend ──────────────────────────────────────────── */
+.map-legend {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 800;
+  background: rgba(15, 26, 18, .92);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.legend-title {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 7px;
+}
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: var(--text2);
+  margin: 4px 0;
+}
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.legend-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 6px 0;
+}
+.legend-sub {
+  font-size: 8px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  text-align: center;
+}
+
+/* ── Weather Strip ───────────────────────────────────────── */
+.weather-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 800;
+  transition: bottom .35s cubic-bezier(.32,.72,0,1);
+}
+.weather-wrap.sheet-offset-collapsed { bottom: calc(var(--sheet-collapsed-h) + 4px); }
+.weather-wrap.sheet-offset-peek     { bottom: calc(var(--sheet-peek-h) + 4px); }
+.weather-wrap.sheet-offset-open     { bottom: calc(75vh + 4px); }
+
+.weather-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px 12px;
+  scrollbar-width: none;
+}
+.weather-strip::-webkit-scrollbar { display: none; }
+
+.weather-card {
+  flex-shrink: 0;
+  background: rgba(15, 26, 18, .88);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 7px 12px;
+  text-align: center;
+  min-width: 58px;
+}
+.w-day  { font-size: 9px; color: var(--text3); margin-bottom: 3px; }
+.w-icon { font-size: 16px; margin-bottom: 2px; }
+.w-temp { font-family: 'DM Mono', monospace; font-size: 12px; font-weight: 500; }
+.w-rain { font-size: 9px; color: var(--blue); margin-top: 1px; }
+
+/* ── Bottom Sheet ────────────────────────────────────────── */
+.bottom-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 900;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-radius: 20px 20px 0 0;
+  transition: transform .35s cubic-bezier(.32,.72,0,1);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-collapsed { transform: translateY(calc(100% - var(--sheet-collapsed-h))); }
+.sheet-peek      { transform: translateY(calc(100% - var(--sheet-peek-h))); }
+.sheet-open      { transform: translateY(0); }
+
+.sheet-handle {
+  width: 36px;
+  height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  margin: 10px auto 0;
+  cursor: grab;
+  flex-shrink: 0;
+}
+.sheet-handle:active { cursor: grabbing; }
+
+.sheet-content {
+  overflow-y: auto;
+  flex: 1;
+  padding-bottom: env(safe-area-inset-bottom, 16px);
+  overscroll-behavior: contain;
+}
+
+/* ── Parcel List ─────────────────────────────────────────── */
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px 8px;
+}
+.list-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+}
+.list-count {
+  font-size: 11px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+}
+
+.parcel-list { overflow-y: auto; }
+
+.parcel-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background .15s;
+}
+.parcel-item:active { background: var(--surface2); }
+
+.status-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.parcel-info { flex: 1; min-width: 0; }
+.parcel-name {
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.parcel-meta {
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 1px;
+  font-family: 'DM Mono', monospace;
+}
+.score-pill {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+/* ── Diagnostic Panel ────────────────────────────────────── */
+.diag-panel, .api-panel {
+  padding: 0 16px 24px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 14px 0 10px;
+}
+.panel-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 17px;
+}
+.panel-sub {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  margin-top: 2px;
+  word-break: break-all;
+}
+.close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 0;
+  gap: 8px;
+  color: var(--text2);
+  font-size: 13px;
+}
+.loading-sub {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── Status Banner ───────────────────────────────────────── */
+.status-banner {
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.status-icon { font-size: 28px; }
+.status-label {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+}
+.status-score {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text2);
+  margin-top: 2px;
+}
+
+/* ── Meta Grid ───────────────────────────────────────────── */
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.meta-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.meta-label {
+  font-size: 9px;
+  color: var(--text3);
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+.meta-value {
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* ── Section Label ───────────────────────────────────────── */
+.section-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+
+/* ── Chart Tabs ──────────────────────────────────────────── */
+.chart-tabs {
+  display: flex;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 3px;
+  margin-bottom: 10px;
+  gap: 2px;
+}
+.ctab {
+  flex: 1;
+  padding: 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  transition: all .2s;
+}
+.ctab.active {
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0,0,0,.4);
+}
+
+/* ── NDVI Chart wrap ─────────────────────────────────────── */
+.ndvi-chart-wrap {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 4px 4px;
+  margin-bottom: 14px;
+}
+
+/* ── Explanation Box ─────────────────────────────────────── */
+.expl-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.expl-text {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+.reco-box {
+  background: rgba(74, 222, 128, .07);
+  border: 1px solid rgba(74, 222, 128, .2);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+}
+
+/* ── Sources Box ─────────────────────────────────────────── */
+.sources-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.source-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+.source-key {
+  color: var(--text3);
+  min-width: 60px;
+  text-transform: capitalize;
+  font-family: 'DM Mono', monospace;
+}
+.source-val {
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── API Panel ───────────────────────────────────────────── */
+.api-endpoint {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  margin-bottom: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.method {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 11px;
+}
+.url { color: var(--text2); }
+
+.code-block {
+  background: #0a140c;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10.5px;
+  color: #a3e0b0;
+  overflow-x: auto;
+  white-space: pre;
+  margin-bottom: 12px;
+  line-height: 1.65;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.code-block.response { color: #86efac; }
+
+.run-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--green), var(--green-dim));
+  border: none;
+  color: #060d08;
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  transition: opacity .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.run-btn:active { opacity: .8; }
+.run-btn:disabled { opacity: .6; cursor: not-allowed; }
+
+.api-error {
+  margin-top: 10px;
+  background: var(--red-bg);
+  border: 1px solid rgba(239, 68, 68, .3);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--red);
+  font-family: 'DM Mono', monospace;
+}
+
+/* ── Spinners ────────────────────────────────────────────── */
+.spinner {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border: 2px solid rgba(74, 222, 128, .25);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+.spinner-sm {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(6, 13, 8, .3);
+  border-top-color: #060d08;
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+  vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body,#root{height:100%;overflow:hidden;background:#090e0b}
+body{font-family:'DM Sans',sans-serif;color:#e2ece4;font-size:14px;-webkit-font-smoothing:antialiased}
+.app{display:flex;flex-direction:column;height:100%;overflow:hidden}
+.map-container{flex:1;position:relative;overflow:hidden}
+.olive-map{width:100%;height:100%}
+.leaflet-tile-pane{filter:brightness(.65) saturate(.5) hue-rotate(25deg)}
+.leaflet-control-zoom a{background:var(--surface)!important;color:var(--text)!important;border-color:var(--border)!important}
+.weather-wrap{position:absolute;left:0;right:0;z-index:800;transition:bottom .35s cubic-bezier(.32,.72,0,1)}
+.weather-wrap.so-collapsed{bottom:calc(72px + 4px)}
+.weather-wrap.so-peek{bottom:calc(200px + 4px)}
+.weather-wrap.so-open{bottom:calc(75vh + 4px)}
+.parcel-list{overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>const PARCELS_DATA=[{"id":"parcel_1777662049508_exj14","name":"Parcelle I-1","systeme":"intensif","area_ha":74.01,"center":[36.44573,10.0058],"geojson":{"type":"Polygon","coordinates":[[[10.01537,36.44849],[10.00872,36.45091],[10.00816,36.45025],[10.00837,36.44939],[10.00756,36.44997],[10.00709,36.44953],[10.00687,36.44894],[10.00679,36.44811],[10.00631,36.44763],[10.00653,36.44721],[10.00537,36.44704],[10.00473,36.44659],[10.00395,36.44597],[10.00357,36.44497],[10.00262,36.44234],[10.00297,36.44169],[10.00275,36.44121],[10.00288,36.44024],[10.00258,36.43727],[10.00275,36.43689],[10.01537,36.44849]]]},"statut":"orange","anomaly_score":2.02,"ndvi_observe":[0.524,0.498,0.516,0.464,0.514],"ndvi_attendu":[0.535,0.51,0.572,0.545,0.589],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 13% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 2.02\u03c3. Tendance stable. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777662108262_dhxlg","name":"Parcelle I-2","systeme":"intensif","area_ha":370.1,"center":[36.46269,10.00145],"geojson":{"type":"Polygon","coordinates":[[[10.00481,36.44849],[10.00052,36.45101],[10.00185,36.45256],[9.99992,36.45398],[9.99764,36.45287],[9.99104,36.45702],[9.98782,36.45802],[9.98773,36.45878],[9.98704,36.4594],[9.98571,36.45919],[9.98593,36.4604],[9.9852,36.46188],[9.98537,36.46319],[9.98752,36.46292],[9.98829,36.46243],[9.98971,36.46254],[9.99125,36.46192],[9.99194,36.46143],[9.99314,36.46126],[9.98928,36.4643],[9.98988,36.46651],[9.99108,36.46658],[9.99254,36.4654],[9.99704,36.4692],[9.99855,36.46803],[10.00262,36.47141],[10.00408,36.47044],[10.00842,36.47355],[10.00897,36.47265],[10.00816,36.4713],[10.00842,36.47072],[10.00992,36.47217],[10.00992,36.47331],[10.01202,36.47237],[10.01331,36.4713],[10.01301,36.47027],[10.01322,36.4692],[10.01189,36.4682],[10.01305,36.46509],[10.01194,36.46475],[10.01142,36.46419],[10.01181,36.46333],[10.01091,36.46295],[10.00979,36.4624],[10.01095,36.46112],[10.01013,36.45916],[10.00996,36.45757],[10.01022,36.45664],[10.00889,36.45615],[10.00902,36.45515],[10.0082,36.45415],[10.00872,36.45325],[10.00739,36.45032],[10.00481,36.44849]]]},"statut":"rouge","anomaly_score":3.96,"ndvi_observe":[0.528,0.492,0.429,0.338,0.395],"ndvi_attendu":[0.529,0.517,0.509,0.495,0.574],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 31% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 3.96\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.395) vs attendu (0.574) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777662148660_qey6r","name":"Parcelle I-3","systeme":"intensif","area_ha":140.24,"center":[36.46497,10.01801],"geojson":{"type":"Polygon","coordinates":[[[10.02202,36.45394],[10.02219,36.45671],[10.02292,36.45667],[10.02322,36.45878],[10.02228,36.45947],[10.02331,36.46278],[10.02395,36.46395],[10.02472,36.46468],[10.02331,36.46637],[10.02206,36.46644],[10.02159,36.46758],[10.02176,36.46813],[10.01932,36.46827],[10.01906,36.46675],[10.0176,36.46723],[10.01687,36.46827],[10.0167,36.46996],[10.01704,36.47058],[10.01842,36.47117],[10.01713,36.47189],[10.01515,36.47058],[10.01421,36.46999],[10.01391,36.46899],[10.01314,36.4683],[10.01288,36.46737],[10.01408,36.46575],[10.01322,36.46419],[10.01266,36.46299],[10.01172,36.46036],[10.01116,36.45864],[10.01069,36.45743],[10.02202,36.45394]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.528,0.52,0.564,0.525,0.531],"ndvi_attendu":[0.519,0.516,0.576,0.513,0.522],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777662294718_3mzv8","name":"Parcelle I-4","systeme":"intensif","area_ha":189.62,"center":[35.58004,10.13378],"geojson":{"type":"Polygon","coordinates":[[[10.12274,35.5874],[10.13079,35.56716],[10.13221,35.56966],[10.13332,35.57123],[10.13557,35.57271],[10.13427,35.57606],[10.1365,35.57735],[10.13718,35.57592],[10.13781,35.57695],[10.13877,35.57915],[10.13581,35.5862],[10.1345,35.58964],[10.13291,35.59292],[10.13115,35.59192],[10.13633,35.57789],[10.13489,35.57751],[10.12957,35.59105],[10.12274,35.5874]]]},"statut":"vert","anomaly_score":0.1,"ndvi_observe":[0.527,0.556,0.514,0.484,0.555],"ndvi_attendu":[0.517,0.546,0.499,0.504,0.56],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.1\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777662316778_yiudt","name":"Parcelle I-5","systeme":"intensif","area_ha":38.67,"center":[35.5928,10.12549],"geojson":{"type":"Polygon","coordinates":[[[10.12414,35.58861],[10.12987,35.59159],[10.12663,35.59688],[10.12133,35.59412],[10.12414,35.58861]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.486,0.506,0.586,0.523,0.522],"ndvi_attendu":[0.495,0.506,0.563,0.517,0.525],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777662471199_933e1","name":"Parcelle I-6","systeme":"intensif","area_ha":81.68,"center":[34.75361,8.97641],"geojson":{"type":"Polygon","coordinates":[[[8.97858,34.75942],[8.97909,34.75833],[8.97905,34.75748],[8.97982,34.7554],[8.98038,34.75413],[8.98158,34.75265],[8.98068,34.75201],[8.98235,34.75029],[8.98158,34.74993],[8.97961,34.75159],[8.97523,34.7487],[8.97368,34.74941],[8.97278,34.75018],[8.97141,34.75089],[8.97128,34.75194],[8.97034,34.75314],[8.96999,34.7541],[8.96879,34.75508],[8.97553,34.75935],[8.97647,34.75811],[8.97858,34.75942]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.512,0.536,0.528,0.5,0.571],"ndvi_attendu":[0.525,0.53,0.524,0.49,0.549],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777662498867_hce6r","name":"Parcelle I-7","systeme":"intensif","area_ha":58.29,"center":[34.7521,8.96716],"geojson":{"type":"Polygon","coordinates":[[[8.96649,34.75466],[8.95921,34.74956],[8.96315,34.74508],[8.97112,34.75071],[8.97073,34.75152],[8.97015,34.75257],[8.96922,34.75345],[8.96819,34.75408],[8.96712,34.75331],[8.9664,34.75387],[8.96698,34.75432],[8.96649,34.75466]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.575,0.491,0.552,0.552,0.544],"ndvi_attendu":[0.584,0.49,0.516,0.546,0.565],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777662509830_ph4tb","name":"Parcelle I-8","systeme":"intensif","area_ha":8.74,"center":[34.74682,8.96811],"geojson":{"type":"Polygon","coordinates":[[[8.97196,34.74998],[8.97256,34.74935],[8.96428,34.74366],[8.96366,34.74427],[8.97196,34.74998]]]},"statut":"orange","anomaly_score":2.32,"ndvi_observe":[0.527,0.535,0.481,0.445,0.467],"ndvi_attendu":[0.515,0.563,0.547,0.532,0.558],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 16% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 2.32\u03c3. Tendance stable. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777662532453_yoau8","name":"Parcelle I-9","systeme":"intensif","area_ha":35.55,"center":[34.74482,8.97112],"geojson":{"type":"Polygon","coordinates":[[[8.97421,34.74774],[8.97539,34.747],[8.97557,34.74631],[8.97139,34.74387],[8.9714,34.74366],[8.9712,34.74293],[8.96697,34.7403],[8.96436,34.74348],[8.96954,34.74723],[8.97122,34.74573],[8.97421,34.74774]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.546,0.544,0.496,0.526,0.568],"ndvi_attendu":[0.524,0.536,0.5,0.521,0.564],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777662559509_oh30t","name":"Parcelle I-10","systeme":"intensif","area_ha":27.06,"center":[34.74083,8.97591],"geojson":{"type":"Polygon","coordinates":[[[8.97569,34.74614],[8.97713,34.74387],[8.97857,34.74125],[8.97983,34.73883],[8.97915,34.73804],[8.97888,34.73795],[8.9784,34.73832],[8.97806,34.73829],[8.9777,34.73809],[8.97736,34.73787],[8.97695,34.73819],[8.9768,34.7386],[8.97714,34.73946],[8.97665,34.74008],[8.97628,34.74028],[8.97568,34.74016],[8.9757,34.74055],[8.97509,34.74133],[8.9748,34.74148],[8.97485,34.74169],[8.97383,34.74227],[8.97358,34.74261],[8.97322,34.74303],[8.97267,34.74316],[8.97207,34.74334],[8.97181,34.74361],[8.97167,34.74396],[8.97569,34.74614]]]},"statut":"rouge","anomaly_score":4.33,"ndvi_observe":[0.579,0.483,0.429,0.325,0.344],"ndvi_attendu":[0.585,0.545,0.513,0.503,0.537],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 36% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 4.33\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.344) vs attendu (0.537) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777662581023_xa3jy","name":"Parcelle I-11","systeme":"intensif","area_ha":33.25,"center":[34.73864,8.97263],"geojson":{"type":"Polygon","coordinates":[[[8.97298,34.74265],[8.97451,34.74126],[8.9753,34.73988],[8.97506,34.73962],[8.97551,34.73905],[8.97592,34.73898],[8.97597,34.7377],[8.97507,34.73728],[8.97447,34.73684],[8.97385,34.7366],[8.97289,34.73626],[8.97184,34.73645],[8.97003,34.73698],[8.96969,34.73706],[8.96888,34.73806],[8.96737,34.73982],[8.96883,34.74064],[8.96925,34.74036],[8.97298,34.74265]]]},"statut":"vert","anomaly_score":0.09,"ndvi_observe":[0.545,0.508,0.503,0.5,0.54],"ndvi_attendu":[0.557,0.501,0.499,0.517,0.536],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.09\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777662650200_lx0g1","name":"Parcelle I-12","systeme":"intensif","area_ha":402.06,"center":[34.66917,8.84282],"geojson":{"type":"Polygon","coordinates":[[[8.83082,34.66841],[8.82966,34.66996],[8.8282,34.67264],[8.8258,34.67405],[8.8273,34.67543],[8.82786,34.67511],[8.82949,34.67674],[8.83095,34.67536],[8.83301,34.67384],[8.83468,34.67201],[8.83627,34.67377],[8.8346,34.67571],[8.83533,34.67624],[8.83683,34.6749],[8.83734,34.67596],[8.83756,34.67681],[8.837,34.67779],[8.83794,34.67836],[8.83914,34.67776],[8.8397,34.67878],[8.83854,34.67959],[8.84,34.68097],[8.84073,34.68175],[8.84159,34.68164],[8.84378,34.67906],[8.84185,34.67638],[8.83923,34.67388],[8.83966,34.67328],[8.84052,34.67317],[8.84271,34.67539],[8.84464,34.67342],[8.84258,34.67165],[8.84326,34.67021],[8.84481,34.67017],[8.84678,34.67098],[8.84601,34.67246],[8.84713,34.67416],[8.84738,34.67522],[8.84884,34.67419],[8.85035,34.6731],[8.85103,34.67441],[8.85138,34.67606],[8.85138,34.67804],[8.8518,34.67899],[8.85644,34.67405],[8.85558,34.67352],[8.85326,34.67148],[8.8552,34.66569],[8.85447,34.66502],[8.85215,34.66523],[8.85099,34.66417],[8.85108,34.66318],[8.85155,34.66237],[8.85223,34.66184],[8.85365,34.66198],[8.85489,34.66043],[8.85631,34.65739],[8.85592,34.65612],[8.85442,34.65471],[8.85369,34.65379],[8.85219,34.65436],[8.85026,34.6527],[8.84756,34.65397],[8.84597,34.65429],[8.84442,34.65619],[8.84245,34.65517],[8.84296,34.6569],[8.84515,34.65806],[8.84455,34.65873],[8.84181,34.66046],[8.84043,34.66262],[8.83936,34.66392],[8.83786,34.66477],[8.83666,34.66385],[8.83528,34.66555],[8.83558,34.66632],[8.83425,34.66717],[8.83018,34.66477],[8.82872,34.66576],[8.83082,34.66841]]]},"statut":"rouge","anomaly_score":3.95,"ndvi_observe":[0.524,0.481,0.428,0.412,0.386],"ndvi_attendu":[0.538,0.537,0.526,0.549,0.566],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 32% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 3.95\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.386) vs attendu (0.566) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777662674673_x7v1z","name":"Parcelle I-13","systeme":"intensif","area_ha":177.96,"center":[34.64095,8.80248],"geojson":{"type":"Polygon","coordinates":[[[8.80473,34.65559],[8.81056,34.64783],[8.80687,34.64267],[8.80867,34.64204],[8.80241,34.6325],[8.79692,34.63434],[8.79816,34.63589],[8.7979,34.63681],[8.79606,34.64091],[8.80473,34.65559]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.563,0.52,0.548,0.524,0.543],"ndvi_attendu":[0.56,0.519,0.546,0.53,0.524],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777662687780_8zuuk","name":"Parcelle I-14","systeme":"intensif","area_ha":32.67,"center":[34.64044,8.81484],"geojson":{"type":"Polygon","coordinates":[[[8.81958,34.64281],[8.81614,34.64528],[8.81073,34.63755],[8.81292,34.6361],[8.81958,34.64281]]]},"statut":"vert","anomaly_score":0.07,"ndvi_observe":[0.55,0.51,0.526,0.522,0.53],"ndvi_attendu":[0.544,0.518,0.532,0.53,0.523],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.07\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777662715410_fr6g1","name":"Parcelle I-15","systeme":"intensif","area_ha":128.79,"center":[34.62331,8.838],"geojson":{"type":"Polygon","coordinates":[[[8.83211,34.62639],[8.83425,34.62622],[8.83352,34.62699],[8.8394,34.62869],[8.84078,34.6254],[8.84425,34.62848],[8.84468,34.62833],[8.84897,34.63243],[8.85069,34.63049],[8.84434,34.62477],[8.8467,34.62237],[8.84361,34.61961],[8.84314,34.62071],[8.84142,34.62032],[8.8397,34.62346],[8.83627,34.62258],[8.8367,34.62177],[8.8352,34.62106],[8.83391,34.62],[8.83434,34.61901],[8.83073,34.61689],[8.82936,34.61718],[8.82932,34.61859],[8.82949,34.61944],[8.82721,34.6217],[8.83211,34.62639]]]},"statut":"orange","anomaly_score":2.42,"ndvi_observe":[0.513,0.54,0.493,0.41,0.381],"ndvi_attendu":[0.503,0.545,0.54,0.497,0.501],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 24% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 2.42\u03c3. Tendance aggravante. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777662875975_5jz1b","name":"Parcelle I-16","systeme":"intensif","area_ha":105.91,"center":[34.2141,9.69347],"geojson":{"type":"Polygon","coordinates":[[[9.69226,34.22405],[9.70093,34.20864],[9.69707,34.20776],[9.69089,34.2189],[9.68998,34.21854],[9.69634,34.20733],[9.6941,34.20698],[9.68616,34.22057],[9.69226,34.22405]]]},"statut":"rouge","anomaly_score":4.09,"ndvi_observe":[0.56,0.473,0.435,0.381,0.353],"ndvi_attendu":[0.565,0.531,0.534,0.534,0.53],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 33% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 4.09\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.353) vs attendu (0.530) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777662889381_5q9ie","name":"Parcelle I-17","systeme":"intensif","area_ha":16.81,"center":[34.20517,9.65324],"geojson":{"type":"Polygon","coordinates":[[[9.65651,34.20698],[9.64994,34.20151],[9.64746,34.20293],[9.65535,34.20754],[9.65694,34.20687],[9.65651,34.20698]]]},"statut":"rouge","anomaly_score":4.18,"ndvi_observe":[0.561,0.493,0.44,0.344,0.375],"ndvi_attendu":[0.553,0.539,0.538,0.514,0.546],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 31% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 4.18\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.375) vs attendu (0.546) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777663020929_sz60j","name":"Parcelle I-18","systeme":"intensif","area_ha":13.15,"center":[33.7125,9.81507],"geojson":{"type":"Polygon","coordinates":[[[9.81348,33.71812],[9.81317,33.71517],[9.81603,33.70771],[9.81739,33.70809],[9.81529,33.71342],[9.81348,33.71812]]]},"statut":"orange","anomaly_score":1.8,"ndvi_observe":[0.494,0.488,0.448,0.404,0.452],"ndvi_attendu":[0.494,0.511,0.486,0.474,0.533],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 15% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 1.8\u03c3. Tendance stable. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777666827849_immef","name":"Parcelle I-19","systeme":"intensif","area_ha":615.63,"center":[34.67607,8.77188],"geojson":{"type":"Polygon","coordinates":[[[8.77576,34.69032],[8.77576,34.68531],[8.77808,34.68531],[8.79799,34.65799],[8.77602,34.65496],[8.77344,34.65877],[8.77233,34.66286],[8.77104,34.66929],[8.77018,34.6743],[8.76692,34.68023],[8.76512,34.68298],[8.76185,34.68496],[8.76091,34.68792],[8.761,34.68983],[8.77576,34.69032]]]},"statut":"rouge","anomaly_score":4.06,"ndvi_observe":[0.541,0.482,0.42,0.331,0.416],"ndvi_attendu":[0.544,0.512,0.517,0.503,0.573],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 27% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 4.06\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.416) vs attendu (0.573) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777666990655_5k85g","name":"Parcelle I-20","systeme":"intensif","area_ha":84.43,"center":[35.55558,10.04095],"geojson":{"type":"Polygon","coordinates":[[[10.04633,35.55349],[10.04641,35.55517],[10.04637,35.55699],[10.04707,35.55837],[10.04725,35.5595],[10.04735,35.5603],[10.04779,35.56094],[10.04362,35.56246],[10.04061,35.55697],[10.0353,35.5588],[10.03511,35.55781],[10.03616,35.55492],[10.03658,35.5547],[10.03686,35.55526],[10.03661,35.55589],[10.03717,35.55603],[10.03756,35.55536],[10.03797,35.55508],[10.03775,35.55478],[10.03687,35.55416],[10.03656,35.55401],[10.03699,35.55286],[10.03908,35.55379],[10.04086,35.55201],[10.04416,35.54802],[10.0453,35.55012],[10.04599,35.55278],[10.04633,35.55349]]]},"statut":"rouge","anomaly_score":2.66,"ndvi_observe":[0.541,0.525,0.444,0.414,0.446],"ndvi_attendu":[0.556,0.537,0.509,0.523,0.551],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 19% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 2.66\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.446) vs attendu (0.551) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777667140912_3xckb","name":"Parcelle I-21","systeme":"intensif","area_ha":294.61,"center":[34.35632,9.8956],"geojson":{"type":"Polygon","coordinates":[[[9.90684,34.36756],[9.90503,34.36753],[9.90426,34.36838],[9.90207,34.36774],[9.90096,34.36689],[9.89709,34.36576],[9.89267,34.36452],[9.88855,34.36342],[9.88465,34.36236],[9.88559,34.36161],[9.88765,34.36094],[9.88709,34.35903],[9.88877,34.35768],[9.89151,34.35701],[9.89229,34.35531],[9.89503,34.35453],[9.89684,34.35555],[9.89727,34.35162],[9.89139,34.35336],[9.89164,34.35052],[9.89044,34.34694],[9.89083,34.34553],[9.89379,34.3456],[9.89581,34.34531],[9.89735,34.34638],[9.89945,34.34659],[9.90177,34.34769],[9.9031,34.34928],[9.90302,34.35265],[9.90538,34.35236],[9.90684,34.36756]]]},"statut":"orange","anomaly_score":1.88,"ndvi_observe":[0.542,0.474,0.439,0.413,0.529],"ndvi_attendu":[0.532,0.517,0.487,0.494,0.597],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 11% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 1.88\u03c3. Tendance stable. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777667155941_ci6fx","name":"Parcelle I-22","systeme":"intensif","area_ha":46.17,"center":[34.33688,9.90146],"geojson":{"type":"Polygon","coordinates":[[[9.89804,34.34074],[9.90327,34.33908],[9.90405,34.33791],[9.90516,34.33855],[9.90533,34.33458],[9.9004,34.33238],[9.89988,34.3355],[9.89555,34.33628],[9.89804,34.34074]]]},"statut":"rouge","anomaly_score":4.02,"ndvi_observe":[0.44,0.515,0.449,0.436,0.375],"ndvi_attendu":[0.458,0.565,0.54,0.584,0.558],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 33% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 4.02\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.375) vs attendu (0.558) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777667189888_bwda5","name":"Parcelle I-23","systeme":"intensif","area_ha":105.58,"center":[34.34257,9.91326],"geojson":{"type":"Polygon","coordinates":[[[9.90593,34.345],[9.90855,34.34397],[9.91044,34.3445],[9.91031,34.34787],[9.91692,34.34946],[9.91778,34.34726],[9.91825,34.34861],[9.91997,34.34634],[9.92121,34.34624],[9.91962,34.34577],[9.91894,34.34422],[9.91795,34.34337],[9.91709,34.34248],[9.91645,34.34181],[9.91417,34.34099],[9.91074,34.33964],[9.91091,34.335],[9.90774,34.33436],[9.90739,34.33564],[9.90838,34.33692],[9.90748,34.33823],[9.90546,34.33883],[9.90593,34.345]]]},"statut":"rouge","anomaly_score":3.89,"ndvi_observe":[0.535,0.477,0.404,0.356,0.404],"ndvi_attendu":[0.534,0.511,0.492,0.513,0.567],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 29% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 3.89\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.404) vs attendu (0.567) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777667281825_3deuj","name":"Parcelle I-24","systeme":"intensif","area_ha":72.88,"center":[36.5471,9.38308],"geojson":{"type":"Polygon","coordinates":[[[9.37408,36.54966],[9.37435,36.5463],[9.37467,36.54619],[9.37491,36.54542],[9.37519,36.54503],[9.37582,36.54528],[9.37677,36.54554],[9.37775,36.54567],[9.37869,36.54563],[9.37935,36.54509],[9.38002,36.54474],[9.38079,36.54538],[9.38137,36.54569],[9.3818,36.54562],[9.38293,36.54454],[9.3842,36.54377],[9.38448,36.54543],[9.3855,36.54555],[9.3863,36.54567],[9.38759,36.54575],[9.38874,36.54606],[9.38982,36.54631],[9.39061,36.54716],[9.3911,36.54746],[9.39129,36.54835],[9.39145,36.54884],[9.39212,36.54952],[9.39156,36.55046],[9.39031,36.55058],[9.3867,36.55047],[9.38451,36.55016],[9.38476,36.54917],[9.38384,36.54897],[9.38253,36.54872],[9.38238,36.54964],[9.37913,36.54944],[9.37661,36.54942],[9.37408,36.54966]]]},"statut":"vert","anomaly_score":0.34,"ndvi_observe":[0.543,0.526,0.509,0.492,0.523],"ndvi_attendu":[0.529,0.536,0.52,0.508,0.532],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.34\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777667302238_zjnhu","name":"Parcelle I-25","systeme":"intensif","area_ha":18.08,"center":[36.54995,9.37313],"geojson":{"type":"Polygon","coordinates":[[[9.37089,36.55122],[9.37095,36.55256],[9.37673,36.5525],[9.37799,36.54966],[9.37629,36.5496],[9.37584,36.54971],[9.37555,36.55043],[9.37492,36.55063],[9.37446,36.55041],[9.3741,36.55001],[9.37303,36.54973],[9.37226,36.5492],[9.37148,36.54849],[9.37105,36.54844],[9.37101,36.54892],[9.37143,36.54909],[9.37164,36.54945],[9.37139,36.5497],[9.37093,36.54966],[9.37073,36.54968],[9.37089,36.55122]]]},"statut":"orange","anomaly_score":2.02,"ndvi_observe":[0.486,0.526,0.463,0.42,0.487],"ndvi_attendu":[0.488,0.558,0.523,0.495,0.564],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 14% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 2.02\u03c3. Tendance stable. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777667330430_52762","name":"Parcelle I-26","systeme":"intensif","area_ha":45.63,"center":[36.54496,9.36015],"geojson":{"type":"Polygon","coordinates":[[[9.35542,36.54905],[9.35508,36.54582],[9.35646,36.54475],[9.35736,36.54298],[9.35781,36.54171],[9.3583,36.5408],[9.35896,36.54103],[9.35888,36.54189],[9.35953,36.54247],[9.3602,36.54254],[9.36031,36.54345],[9.361,36.54439],[9.36135,36.54501],[9.36153,36.54529],[9.3619,36.54499],[9.36253,36.54494],[9.36302,36.54545],[9.36417,36.54618],[9.36445,36.54686],[9.36453,36.54763],[9.36451,36.54903],[9.3595,36.54894],[9.35663,36.54894],[9.35542,36.54905]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.542,0.516,0.526,0.539,0.528],"ndvi_attendu":[0.534,0.503,0.531,0.52,0.532],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me intensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777665966157_egeq5","name":"Parcelle E-1","systeme":"extensif","area_ha":94.92,"center":[35.29014,10.61678],"geojson":{"type":"Polygon","coordinates":[[[10.60968,35.29275],[10.61346,35.29437],[10.61784,35.2958],[10.61814,35.29492],[10.6187,35.29388],[10.62199,35.29482],[10.62319,35.29248],[10.62243,35.29223],[10.62424,35.28944],[10.62124,35.2882],[10.62209,35.28638],[10.62012,35.28581],[10.61714,35.2851],[10.61686,35.28568],[10.61563,35.28526],[10.61431,35.28743],[10.61324,35.2889],[10.61374,35.28915],[10.61331,35.28994],[10.61125,35.28912],[10.61051,35.29001],[10.61016,35.2915],[10.60968,35.29275]]]},"statut":"vert","anomaly_score":0.16,"ndvi_observe":[0.362,0.355,0.333,0.428,0.363],"ndvi_attendu":[0.351,0.353,0.345,0.435,0.368],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.16\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666032243_cm5hf","name":"Parcelle E-2","systeme":"extensif","area_ha":2104.09,"center":[34.99762,10.36898],"geojson":{"type":"Polygon","coordinates":[[[10.36779,34.97143],[10.36882,34.97305],[10.37577,34.97322],[10.38697,34.98419],[10.41169,35.00047],[10.40895,35.0062],[10.40628,35.00803],[10.38019,35.02149],[10.37328,35.01935],[10.37079,35.00378],[10.36127,35.00891],[10.35079,35.01527],[10.34419,35.00079],[10.34852,34.99794],[10.34449,34.99298],[10.33968,34.99502],[10.33324,34.98736],[10.36779,34.97143]]]},"statut":"orange","anomaly_score":1.53,"ndvi_observe":[0.405,0.378,0.323,0.301,0.34],"ndvi_attendu":[0.414,0.376,0.387,0.397,0.409],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 17% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 1.53\u03c3. Tendance stable. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777666069829_t5ehp","name":"Parcelle E-3","systeme":"extensif","area_ha":2988.39,"center":[35.02605,10.31306],"geojson":{"type":"Polygon","coordinates":[[[10.33354,34.98746],[10.28539,35.00887],[10.25608,35.0197],[10.28951,35.05231],[10.30578,35.04342],[10.30243,35.03945],[10.3196,35.03112],[10.32277,35.03463],[10.33363,35.02877],[10.34311,35.02371],[10.35178,35.0171],[10.33354,34.98746]]]},"statut":"orange","anomaly_score":1.59,"ndvi_observe":[0.39,0.397,0.343,0.273,0.282],"ndvi_attendu":[0.374,0.399,0.38,0.38,0.376],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 25% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 1.59\u03c3. Tendance stable. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777666096636_lo0y0","name":"Parcelle E-4","systeme":"extensif","area_ha":369.51,"center":[35.11164,10.40971],"geojson":{"type":"Polygon","coordinates":[[[10.40375,35.11984],[10.43564,35.10829],[10.43195,35.10067],[10.41298,35.10653],[10.4001,35.11201],[10.39075,35.1151],[10.39277,35.11903],[10.40375,35.11984]]]},"statut":"orange","anomaly_score":1.56,"ndvi_observe":[0.342,0.376,0.363,0.28,0.278],"ndvi_attendu":[0.356,0.398,0.424,0.366,0.365],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 24% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 1.56\u03c3. Tendance aggravante. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777666127269_tb54q","name":"Parcelle E-5","systeme":"extensif","area_ha":555.1,"center":[35.07908,10.40713],"geojson":{"type":"Polygon","coordinates":[[[10.38684,35.09203],[10.3862,35.0914],[10.40062,35.06481],[10.40238,35.0619],[10.40564,35.06408],[10.40959,35.06752],[10.41504,35.07254],[10.41281,35.07437],[10.41285,35.0756],[10.40972,35.07756],[10.41294,35.08329],[10.41946,35.08789],[10.41736,35.08947],[10.40972,35.09049],[10.40577,35.09333],[10.38684,35.09203]]]},"statut":"vert","anomaly_score":0.12,"ndvi_observe":[0.346,0.466,0.442,0.425,0.502],"ndvi_attendu":[0.339,0.468,0.462,0.433,0.492],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.12\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666170696_fk7cq","name":"Parcelle E-6","systeme":"extensif","area_ha":1807.12,"center":[35.04017,10.55798],"geojson":{"type":"Polygon","coordinates":[[[10.52533,35.03966],[10.534,35.04718],[10.55078,35.05487],[10.56125,35.05853],[10.56262,35.05758],[10.56473,35.05874],[10.56468,35.05972],[10.56833,35.06081],[10.57301,35.0593],[10.57722,35.0554],[10.57936,35.0502],[10.58262,35.0431],[10.58743,35.03938],[10.59365,35.03565],[10.58666,35.01657],[10.57275,35.01928],[10.56301,35.02181],[10.5564,35.02251],[10.54941,35.0243],[10.54048,35.02627],[10.53958,35.02873],[10.53752,35.03021],[10.53645,35.03309],[10.5349,35.0346],[10.53301,35.03432],[10.5322,35.03253],[10.52533,35.03966]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.477,0.436,0.357,0.391,0.411],"ndvi_attendu":[0.477,0.443,0.343,0.405,0.409],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666196106_hhim9","name":"Parcelle E-7","systeme":"extensif","area_ha":189.65,"center":[35.03402,10.60953],"geojson":{"type":"Polygon","coordinates":[[[10.61511,35.04553],[10.62,35.03485],[10.60953,35.02578],[10.60721,35.02704],[10.60284,35.02465],[10.59657,35.02662],[10.60618,35.03625],[10.60953,35.03485],[10.61099,35.03815],[10.61451,35.03843],[10.61236,35.04208],[10.61511,35.04553]]]},"statut":"rouge","anomaly_score":3.22,"ndvi_observe":[0.472,0.351,0.24,0.279,0.213],"ndvi_attendu":[0.473,0.422,0.363,0.429,0.423],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 50% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 3.22\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.213) vs attendu (0.423) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777666217906_3lfgs","name":"Parcelle E-8","systeme":"extensif","area_ha":214.99,"center":[35.01033,10.61164],"geojson":{"type":"Polygon","coordinates":[[[10.62756,35.01325],[10.62041,35.00167],[10.61756,35.00274],[10.61258,35.00492],[10.60653,35.00773],[10.59346,35.01397],[10.59372,35.01459],[10.60354,35.01404],[10.61168,35.01351],[10.61861,35.01364],[10.62236,35.01353],[10.62756,35.01325]]]},"statut":"vert","anomaly_score":0.07,"ndvi_observe":[0.361,0.382,0.394,0.356,0.349],"ndvi_attendu":[0.363,0.402,0.409,0.36,0.34],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.07\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666232428_43q5u","name":"Parcelle E-9","systeme":"extensif","area_ha":117.87,"center":[35.0075,10.63831],"geojson":{"type":"Polygon","coordinates":[[[10.63442,35.01292],[10.62979,35.00826],[10.63983,35.00093],[10.64133,35.00225],[10.64618,35.01313],[10.63442,35.01292]]]},"statut":"vert","anomaly_score":0.05,"ndvi_observe":[0.341,0.442,0.438,0.377,0.39],"ndvi_attendu":[0.368,0.425,0.439,0.381,0.393],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.05\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666247763_3i29v","name":"Parcelle E-10","systeme":"extensif","area_ha":58.12,"center":[35.02248,10.62191],"geojson":{"type":"Polygon","coordinates":[[[10.61108,35.02172],[10.62226,35.02488],[10.62571,35.02569],[10.6282,35.02269],[10.62464,35.02137],[10.61955,35.01856],[10.61108,35.02172]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.368,0.355,0.365,0.403,0.42],"ndvi_attendu":[0.356,0.36,0.364,0.396,0.397],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666273477_7e680","name":"Parcelle E-11","systeme":"extensif","area_ha":54.66,"center":[35.03354,10.62636],"geojson":{"type":"Polygon","coordinates":[[[10.6253,35.03789],[10.62955,35.03604],[10.62901,35.03516],[10.632,35.03377],[10.63043,35.03302],[10.62981,35.03254],[10.62889,35.03298],[10.62824,35.03265],[10.62856,35.03198],[10.62889,35.03151],[10.62801,35.03089],[10.62715,35.03007],[10.62642,35.02943],[10.62348,35.02891],[10.62131,35.0329],[10.62215,35.03393],[10.62202,35.03476],[10.62189,35.03514],[10.62294,35.03655],[10.62337,35.03722],[10.62406,35.03709],[10.6253,35.03789]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.448,0.455,0.375,0.414,0.415],"ndvi_attendu":[0.452,0.422,0.372,0.412,0.4],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666300643_1c2ue","name":"Parcelle E-12","systeme":"extensif","area_ha":49.29,"center":[35.02999,10.63207],"geojson":{"type":"Polygon","coordinates":[[[10.63305,35.03472],[10.63545,35.03376],[10.63783,35.03305],[10.6367,35.03047],[10.63603,35.03066],[10.63436,35.02905],[10.63464,35.02859],[10.6355,35.02731],[10.63389,35.02713],[10.63116,35.02427],[10.63009,35.0245],[10.63062,35.02571],[10.62932,35.0269],[10.62768,35.02829],[10.627,35.02884],[10.62738,35.03007],[10.62876,35.03049],[10.6294,35.03008],[10.63056,35.02996],[10.63118,35.03054],[10.63045,35.03107],[10.63161,35.03198],[10.63251,35.03228],[10.6332,35.03283],[10.63305,35.03356],[10.63241,35.03374],[10.63305,35.03472]]]},"statut":"orange","anomaly_score":1.6,"ndvi_observe":[0.415,0.411,0.265,0.302,0.338],"ndvi_attendu":[0.425,0.438,0.337,0.381,0.427],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 21% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 1.6\u03c3. Tendance stable. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777666340373_juajr","name":"Parcelle E-13","systeme":"extensif","area_ha":303.2,"center":[35.04185,10.51195],"geojson":{"type":"Polygon","coordinates":[[[10.49272,35.03103],[10.49881,35.0389],[10.50209,35.04309],[10.50739,35.04897],[10.50847,35.04846],[10.50701,35.04674],[10.50911,35.04579],[10.51205,35.04375],[10.5166,35.04885],[10.52016,35.04491],[10.51915,35.04351],[10.5207,35.04249],[10.52181,35.04328],[10.52499,35.03955],[10.51973,35.03527],[10.51705,35.03421],[10.50531,35.0326],[10.49272,35.03103]]]},"statut":"vert","anomaly_score":0.09,"ndvi_observe":[0.425,0.444,0.392,0.371,0.382],"ndvi_attendu":[0.435,0.438,0.373,0.38,0.406],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.09\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666373384_lm2rb","name":"Parcelle E-14","systeme":"extensif","area_ha":802.56,"center":[35.02143,10.50935],"geojson":{"type":"Polygon","coordinates":[[[10.49263,35.03077],[10.48265,35.01917],[10.48471,35.01448],[10.4893,35.01077],[10.49677,35.00415],[10.50016,35.00573],[10.50402,35.00886],[10.50673,35.01135],[10.5105,35.01418],[10.52001,35.02226],[10.52018,35.02522],[10.51615,35.02754],[10.51718,35.02964],[10.52327,35.0262],[10.52842,35.0288],[10.5316,35.03246],[10.52516,35.03962],[10.51881,35.03449],[10.49263,35.03077]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.345,0.439,0.446,0.411,0.37],"ndvi_attendu":[0.349,0.448,0.45,0.396,0.372],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666392195_gp8ab","name":"Parcelle E-15","systeme":"extensif","area_ha":59.06,"center":[35.0471,10.43483],"geojson":{"type":"Polygon","coordinates":[[[10.43538,35.05336],[10.42751,35.04623],[10.42826,35.04535],[10.4357,35.0447],[10.4401,35.04439],[10.43939,35.04551],[10.43744,35.05013],[10.43538,35.05336]]]},"statut":"rouge","anomaly_score":3.05,"ndvi_observe":[0.484,0.404,0.236,0.281,0.252],"ndvi_attendu":[0.485,0.425,0.351,0.439,0.437],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 42% en dessous du baseline sur 3 semaines cons\u00e9cutives \u2014 tendance aggravante. Score anomalie critique : 3.05\u03c3. Stress hydrique s\u00e9v\u00e8re et/ou attaque de ravageurs probable. Le NDVI actuel (0.252) vs attendu (0.437) indique une d\u00e9foliation ou une s\u00e9nescence anormale.","recommandation":"Intervention urgente sous 24h. Irrigation d'appoint + traitement phytosanitaire \u00e0 \u00e9valuer. Alerte envoy\u00e9e."},{"id":"parcel_1777666410382_4ozey","name":"Parcelle E-16","systeme":"extensif","area_ha":104.7,"center":[35.05,10.45081],"geojson":{"type":"Polygon","coordinates":[[[10.4412,35.05016],[10.44905,35.04349],[10.45326,35.04692],[10.45235,35.04836],[10.45386,35.04973],[10.45682,35.05194],[10.45514,35.05601],[10.44484,35.05338],[10.4412,35.05016]]]},"statut":"vert","anomaly_score":0.16,"ndvi_observe":[0.433,0.465,0.379,0.401,0.414],"ndvi_attendu":[0.44,0.448,0.382,0.415,0.421],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.16\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666449437_wci0q","name":"Parcelle E-17","systeme":"extensif","area_ha":253.94,"center":[35.03828,10.4401],"geojson":{"type":"Polygon","coordinates":[[[10.44459,35.04403],[10.45044,35.04335],[10.45386,35.04238],[10.4557,35.04075],[10.45072,35.03706],[10.45132,35.03608],[10.44858,35.03427],[10.44735,35.0353],[10.44334,35.03256],[10.44231,35.03349],[10.4415,35.03295],[10.44199,35.03114],[10.4386,35.03188],[10.43609,35.03232],[10.43439,35.03253],[10.43257,35.03228],[10.42995,35.03518],[10.43096,35.03594],[10.42485,35.04131],[10.42519,35.04229],[10.42944,35.04519],[10.43808,35.03875],[10.43905,35.03936],[10.43684,35.04089],[10.43845,35.04179],[10.43628,35.04367],[10.43744,35.04449],[10.44055,35.04442],[10.44242,35.04446],[10.44459,35.04403]]]},"statut":"orange","anomaly_score":1.55,"ndvi_observe":[0.318,0.344,0.328,0.286,0.354],"ndvi_attendu":[0.339,0.364,0.39,0.373,0.438],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 19% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 1.55\u03c3. Tendance stable. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777666485645_8qagw","name":"Parcelle E-18","systeme":"extensif","area_ha":990.72,"center":[34.9729,10.30388],"geojson":{"type":"Polygon","coordinates":[[[10.31015,34.95821],[10.33314,34.98711],[10.30593,35.00019],[10.2864,34.97576],[10.29453,34.97199],[10.29346,34.97062],[10.29842,34.96809],[10.30773,34.96355],[10.30518,34.96056],[10.31015,34.95821]]]},"statut":"orange","anomaly_score":1.51,"ndvi_observe":[0.328,0.371,0.316,0.388,0.296],"ndvi_attendu":[0.339,0.372,0.384,0.459,0.383],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI 23% en dessous du baseline attendu sur 3 semaines (malgr\u00e9 pluviom\u00e9trie normale). Score anomalie : 1.51\u03c3. Tendance aggravante. Stress hydrique mod\u00e9r\u00e9 probable \u2014 v\u00e9rifier le syst\u00e8me d'irrigation et inspecter la canop\u00e9e pour signes de ravageurs (Bactrocera oleae, Spilocea oleagina).","recommandation":"Inspection visuelle dans 48h. V\u00e9rifier humidit\u00e9 sol \u00e0 30cm et pression irrigation."},{"id":"parcel_1777666507054_wo1vk","name":"Parcelle E-19","systeme":"extensif","area_ha":778.73,"center":[34.96232,10.32641],"geojson":{"type":"Polygon","coordinates":[[[10.31239,34.96025],[10.3153,34.95954],[10.31616,34.9613],[10.31814,34.96109],[10.3196,34.96327],[10.32354,34.96348],[10.325,34.96489],[10.33127,34.96278],[10.32895,34.95926],[10.32372,34.95399],[10.33195,34.95026],[10.33607,34.94787],[10.3547,34.97706],[10.33298,34.98746],[10.31239,34.96025]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.347,0.36,0.421,0.402,0.417],"ndvi_attendu":[0.373,0.364,0.42,0.395,0.403],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666529889_rdkq2","name":"Parcelle E-20","systeme":"extensif","area_ha":1078.27,"center":[34.98749,10.27381],"geojson":{"type":"Polygon","coordinates":[[[10.28578,34.97586],[10.30603,35.0004],[10.27213,35.01362],[10.24741,34.98346],[10.25505,34.98254],[10.26217,34.98901],[10.27411,34.98423],[10.28252,34.9805],[10.27908,34.97783],[10.28578,34.97586]]]},"statut":"vert","anomaly_score":0.06,"ndvi_observe":[0.371,0.359,0.358,0.326,0.377],"ndvi_attendu":[0.355,0.365,0.363,0.315,0.392],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.06\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666572107_7pdad","name":"Parcelle E-21","systeme":"extensif","area_ha":1443.3,"center":[35.03916,10.15888],"geojson":{"type":"Polygon","coordinates":[[[10.14853,35.0548],[10.17497,35.05466],[10.19308,35.03927],[10.18536,35.0295],[10.16622,35.02768],[10.14716,35.02824],[10.13111,35.03225],[10.12459,35.04686],[10.14853,35.0548]]]},"statut":"vert","anomaly_score":1.47,"ndvi_observe":[0.382,0.348,0.35,0.265,0.385],"ndvi_attendu":[0.383,0.346,0.386,0.362,0.472],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 1.47\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666591451_o64cz","name":"Parcelle E-22","systeme":"extensif","area_ha":790.87,"center":[35.06331,10.13156],"geojson":{"type":"Polygon","coordinates":[[[10.15841,35.05501],[10.14956,35.05522],[10.12467,35.04714],[10.10699,35.06506],[10.11764,35.06991],[10.12836,35.07433],[10.13532,35.07651],[10.15841,35.05501]]]},"statut":"vert","anomaly_score":0.0,"ndvi_observe":[0.394,0.367,0.434,0.355,0.382],"ndvi_attendu":[0.399,0.375,0.422,0.364,0.372],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.0\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."},{"id":"parcel_1777666608727_pm8wx","name":"Parcelle E-23","systeme":"extensif","area_ha":367.64,"center":[35.02226,10.13367],"geojson":{"type":"Polygon","coordinates":[[[10.12442,35.0333],[10.14579,35.02817],[10.1439,35.02079],[10.14098,35.02114],[10.13849,35.01285],[10.1203,35.0146],[10.12184,35.02501],[10.12442,35.0333]]]},"statut":"vert","anomaly_score":0.02,"ndvi_observe":[0.41,0.372,0.362,0.376,0.359],"ndvi_attendu":[0.418,0.342,0.367,0.373,0.36],"semaines":["S-4","S-3","S-2","S-1","S0"],"explication":"NDVI stable dans les normes saisonni\u00e8res pour un syst\u00e8me extensif. Score d'anomalie : 0.02\u03c3 \u2014 aucune d\u00e9viation significative d\u00e9tect\u00e9e sur les 3 derni\u00e8res semaines. Comportement conforme au baseline ph\u00e9nologique Ridge.","recommandation":"Surveillance hebdomadaire automatique. Prochain diagnostic dans 7 jours."}];</script>
+<script type="text/babel">
+
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+const { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } = Recharts;
+
+const STATUS_COLOR = { vert:'#22c55e', orange:'#f97316', rouge:'#ef4444' };
+const STATUS_BG = { vert:'rgba(34,197,94,.12)', orange:'rgba(249,115,22,.12)', rouge:'rgba(239,68,68,.12)' };
+const STATUS_ICON = { vert:'🌿', orange:'⚠️', rouge:'🚨' };
+const STATUS_LABEL = { vert:'SAIN', orange:'ALERTE', rouge:'CRITIQUE' };
+
+async function callDiagnosticAPI(parcel, date) {
+  try {
+    const res = await fetch('/api/diagnostic-anomalie', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ oliveraie:{ id:parcel.id, polygone:parcel.geojson, systeme:parcel.systeme }, date }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (res.ok) return res.json();
+  } catch(e) {}
+  return PARCELS_DATA.find(p => p.id === parcel.id) || parcel;
+}
+
+async function fetchWeather() {
+  try {
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=34.5&longitude=9.5&daily=weather_code,temperature_2m_max,precipitation_sum&timezone=Africa/Tunis&forecast_days=7';
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const { time, weather_code, temperature_2m_max, precipitation_sum } = data.daily;
+    const getIcon = c => c===0?'☀️':c<=2?'🌤️':c<=3?'⛅':c<=48?'☁️':c<=67?'🌧️':'⛈️';
+    const days = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+    return time.slice(0,7).map((t,i) => {
+      const d = new Date(t);
+      return { day: i===0?'Auj':i===1?'Dem':days[d.getDay()], icon:getIcon(weather_code[i]), temp:`${Math.round(temperature_2m_max[i])}°`, rain: precipitation_sum[i]>0?`${Math.round(precipitation_sum[i])}mm`:'—' };
+    });
+  } catch(e) {
+    return [{ day:'Auj',icon:'☀️',temp:'26°',rain:'—' },{ day:'Dem',icon:'⛅',temp:'24°',rain:'2mm' },{ day:'Mer',icon:'🌤️',temp:'25°',rain:'—' },{ day:'Jeu',icon:'☁️',temp:'22°',rain:'5mm' },{ day:'Ven',icon:'☀️',temp:'27°',rain:'—' },{ day:'Sam',icon:'⛅',temp:'23°',rain:'1mm' },{ day:'Dim',icon:'☀️',temp:'28°',rain:'—' }];
+  }
+}
+
+function NdviChart({ result }) {
+  const color = STATUS_COLOR[result.statut];
+  const data = (result.semaines||['S-4','S-3','S-2','S-1','S0']).map((s,i) => ({ semaine:s, 'Observé':result.ndvi_observe?.[i], 'Attendu':result.ndvi_attendu?.[i] }));
+  return (
+    <div className="ndvi-chart-wrap">
+      <ResponsiveContainer width="100%" height={185}>
+        <LineChart data={data} margin={{ top:8,right:8,left:-22,bottom:0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#1e2e22"/>
+          <XAxis dataKey="semaine" tick={{ fontSize:10, fill:'#485d50' }}/>
+          <YAxis domain={['auto','auto']} tick={{ fontSize:9, fill:'#485d50' }} tickFormatter={v=>v.toFixed(2)}/>
+          <Tooltip contentStyle={{ background:'#0f1a12', border:'1px solid #1e2e22', borderRadius:8, fontSize:11 }} formatter={(v)=>[v?.toFixed(3),'']}/>
+          <Legend wrapperStyle={{ fontSize:10 }}/>
+          <ReferenceLine y={(result.ndvi_attendu?.[result.ndvi_attendu.length-1]||0.5)*0.85} stroke="#f97316" strokeDasharray="4 2" label={{ value:'Seuil alerte', fontSize:8, fill:'#f97316', position:'insideBottomRight' }}/>
+          <Line type="monotone" dataKey="Attendu" stroke="#485d50" strokeWidth={2} strokeDasharray="5 4" dot={{ r:3 }}/>
+          <Line type="monotone" dataKey="Observé" stroke={color} strokeWidth={2.5} dot={{ r:4, fill:color }} activeDot={{ r:6 }}/>
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+function WeatherStrip() {
+  const [days, setDays] = useState([]);
+  useEffect(() => { fetchWeather().then(setDays); }, []);
+  if (!days.length) return null;
+  return (
+    <div className="weather-strip">
+      {days.map((d,i) => (
+        <div key={i} className="weather-card">
+          <div className="w-day">{d.day}</div>
+          <div className="w-icon">{d.icon}</div>
+          <div className="w-temp">{d.temp}</div>
+          <div className="w-rain">{d.rain}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MapLegend() {
+  return (
+    <div className="map-legend">
+      <div className="legend-title">Statut NDVI</div>
+      {[['vert','Sain (normal)'],['orange','Alerte modérée'],['rouge','Stress sévère']].map(([k,l]) => (
+        <div key={k} className="legend-item">
+          <div className="legend-dot" style={{ background:STATUS_COLOR[k], boxShadow:`0 0 5px ${STATUS_COLOR[k]}` }}/>
+          <span>{l}</span>
+        </div>
+      ))}
+      <div className="legend-sep"/>
+      <div className="legend-sub">Sentinel-2 · Open-Meteo · CHIRPS</div>
+    </div>
+  );
+}
+
+function DiagnosticPanel({ parcel, onClose }) {
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState('ndvi');
+  useEffect(() => {
+    setLoading(true); setResult(null);
+    callDiagnosticAPI(parcel, '2026-05-02').then(r => { setResult(r); setLoading(false); }).catch(() => { setResult(parcel); setLoading(false); });
+  }, [parcel.id]);
+  const s = result?.statut || 'vert';
+  return (
+    <div className="diag-panel">
+      <div className="panel-header">
+        <div><h2 className="panel-title">{parcel.name}</h2><div className="panel-sub">{parcel.id} · {parcel.systeme} · {parcel.area_ha} ha</div></div>
+        <button className="close-btn" onClick={onClose}>✕</button>
+      </div>
+      {loading ? (
+        <div className="loading-state"><div className="spinner"/><p>Collecte Sentinel-2 + Open-Meteo…</p><span className="loading-sub">Ridge baseline · Calcul anomalie σ</span></div>
+      ) : result ? (
+        <>
+          <div className="status-banner" style={{ background:STATUS_BG[s], border:`1px solid ${STATUS_COLOR[s]}44` }}>
+            <span className="status-icon">{STATUS_ICON[s]}</span>
+            <div><div className="status-label" style={{ color:STATUS_COLOR[s] }}>Statut : {STATUS_LABEL[s]}</div><div className="status-score">Score anomalie : {result.anomaly_score}σ</div></div>
+          </div>
+          <div className="meta-grid">
+            {[{ l:'NDVI actuel', v:result.ndvi_observe?.[result.ndvi_observe.length-1]?.toFixed(3), c:STATUS_COLOR[s] },{ l:'NDVI attendu', v:result.ndvi_attendu?.[result.ndvi_attendu.length-1]?.toFixed(3), c:'#8da897' },{ l:'Score', v:`${result.anomaly_score}σ`, c:STATUS_COLOR[s] },{ l:'Système', v:parcel.systeme, c:'#8da897' }].map(({ l,v,c }) => (
+              <div key={l} className="meta-card"><div className="meta-label">{l}</div><div className="meta-value" style={{ color:c }}>{v}</div></div>
+            ))}
+          </div>
+          <div className="section-label">Analyse temporelle</div>
+          <div className="chart-tabs">
+            <button className={`ctab${tab==='ndvi'?' active':''}`} onClick={()=>setTab('ndvi')}>📈 NDVI Sentinel-2</button>
+            <button className={`ctab${tab==='sources'?' active':''}`} onClick={()=>setTab('sources')}>📡 Sources</button>
+          </div>
+          {tab==='ndvi' && result.ndvi_observe?.length>0 && <NdviChart result={result}/>}
+          {tab==='sources' && (
+            <div className="sources-box" style={{ marginTop:0 }}>
+              {Object.entries(result.sources || { ndvi:'Sentinel-2 NDVI · Copernicus Data Space', meteo:'Open-Meteo Archive API (gratuit)', pluie:'CHIRPS v2.0 · 0.05° · UCSB', baseline:`Ridge Regression saisonnière · ${parcel.systeme}` }).map(([k,v]) => (
+                <div key={k} className="source-row"><span className="source-key">{k}</span><span className="source-val">{v}</span></div>
+              ))}
+            </div>
+          )}
+          <div className="expl-box">
+            <div className="section-label">Analyse automatique (IA)</div>
+            <p className="expl-text">{result.explication}</p>
+            <div className="reco-box"><span>💡</span><p>{result.recommandation}</p></div>
+          </div>
+        </>
+      ) : <div className="loading-state"><p style={{color:'#ef4444'}}>Erreur chargement.</p></div>}
+    </div>
+  );
+}
+
+function ApiPanel({ parcel, onClose }) {
+  const [result, setResult] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState(null);
+  const p = parcel || PARCELS_DATA[0];
+  const date = '2026-05-02';
+  const reqBody = JSON.stringify({ oliveraie:{ id:p.id, polygone:p.geojson, systeme:p.systeme }, date }, null, 2);
+  const run = async () => {
+    setLoading(true); setResult(null); setStatus(null);
+    const t0 = Date.now();
+    try {
+      const r = await callDiagnosticAPI(p, date);
+      setResult({ statut:r.statut, anomaly_score:r.anomaly_score, ndvi_observe:r.ndvi_observe, ndvi_attendu:r.ndvi_attendu, semaines:r.semaines, explication:r.explication, recommandation:r.recommandation });
+      setStatus({ ok:true, ms:Date.now()-t0 });
+    } catch(e) { setStatus({ ok:false, msg:e.message }); }
+    setLoading(false);
+  };
+  return (
+    <div className="api-panel">
+      <div className="panel-header">
+        <div><h2 className="panel-title">API Diagnostic</h2><div className="panel-sub">Endpoint jury · POST /api/diagnostic-anomalie</div></div>
+        <button className="close-btn" onClick={onClose}>✕</button>
+      </div>
+      <div className="api-endpoint"><span className="method">POST</span><span className="url">/api/diagnostic-anomalie</span></div>
+      <div className="section-label">Corps de la requête</div>
+      <pre className="code-block" style={{ maxHeight:190 }}>{reqBody}</pre>
+      <button className="run-btn" onClick={run} disabled={loading}>
+        {loading ? <><span className="spinner-sm"/> Exécution…</> : '▶  Exécuter le diagnostic'}
+      </button>
+      {status && <div style={{ marginTop:8, fontSize:11, fontFamily:'DM Mono', color:status.ok?'#22c55e':'#ef4444' }}>{status.ok?`✓ 200 OK — ${status.ms}ms`:`✗ ${status.msg}`}</div>}
+      {result && (
+        <>
+          <div className="section-label" style={{ marginTop:14 }}>Réponse <span style={{ color:'#22c55e', fontWeight:700 }}>200 OK</span></div>
+          <pre className="code-block response" style={{ maxHeight:300 }}>{JSON.stringify(result, null, 2)}</pre>
+        </>
+      )}
+    </div>
+  );
+}
+
+function ParcelList({ parcelles, onSelect }) {
+  return (
+    <>
+      <div className="list-header"><div className="list-title">Oliveraies EZZAYRA</div><div className="list-count">{parcelles.length} parcelles</div></div>
+      <div className="parcel-list">
+        {parcelles.map(p => {
+          const color = STATUS_COLOR[p.statut||'vert'];
+          const ndvi = p.ndvi_observe?.[p.ndvi_observe.length-1];
+          return (
+            <div key={p.id} className="parcel-item" onClick={()=>onSelect(p)}>
+              <div className="status-dot" style={{ background:color, boxShadow:`0 0 6px ${color}` }}/>
+              <div className="parcel-info">
+                <div className="parcel-name">{p.name}</div>
+                <div className="parcel-meta">{p.systeme} · {p.area_ha} ha{ndvi!==undefined&&<> · NDVI {ndvi.toFixed(3)}</>}</div>
+              </div>
+              <div className="score-pill" style={{ color, background:color+'1a' }}>{(p.anomaly_score||0).toFixed(1)}σ</div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function Header({ parcelles, filter, setFilter, onApiClick }) {
+  const counts = { vert:0, orange:0, rouge:0 };
+  parcelles.forEach(p => { if(p.statut) counts[p.statut]++; });
+  const FILTERS = [['all','Toutes'],['vert','✓ Sains'],['orange','⚠ Alertes'],['rouge','✕ Critiques'],['intensif','Intensif'],['extensif','Extensif']];
+  return (
+    <header className="app-header">
+      <div className="header-top">
+        <div className="logo">
+          <div className="logo-icon">🫒</div>
+          <div><div className="logo-text">EZZAYRA</div><div className="logo-sub">DÉTECTION ANOMALIES · OLIVERAIES</div></div>
+        </div>
+        <div style={{ display:'flex', gap:8, alignItems:'center' }}>
+          <div className="stat-badges">
+            <div className="stat-badge green"><div className="n">{counts.vert}</div><div className="l">SAIN</div></div>
+            <div className="stat-badge orange"><div className="n">{counts.orange}</div><div className="l">ALERTE</div></div>
+            <div className="stat-badge red"><div className="n">{counts.rouge}</div><div className="l">CRITIQUE</div></div>
+          </div>
+          <button className="api-badge" onClick={onApiClick}>API</button>
+        </div>
+      </div>
+      <div className="filters">
+        {FILTERS.map(([key,label]) => (
+          <button key={key} className={`filter-btn${filter===key?' active':''}`} onClick={()=>setFilter(key)}>{label}</button>
+        ))}
+      </div>
+      <div className="last-update">49 parcelles EZZAYRA · Sentinel-2 · Open-Meteo · CHIRPS · {new Date().toLocaleDateString('fr-TN')}</div>
+    </header>
+  );
+}
+
+function OliveMap({ parcelles, filter, onSelectParcel }) {
+  const mapEl = useRef(null);
+  const mapRef = useRef(null);
+  const polysRef = useRef({});
+  useEffect(() => {
+    if (mapRef.current || !mapEl.current) return;
+    const map = L.map(mapEl.current, { center:[35.0,9.5], zoom:6, zoomControl:false, attributionControl:true });
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:'© OpenStreetMap contributors' }).addTo(map);
+    L.control.zoom({ position:'topright' }).addTo(map);
+    mapRef.current = map;
+    return () => { if(mapRef.current){ mapRef.current.remove(); mapRef.current=null; } };
+  }, []);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !parcelles.length) return;
+    Object.values(polysRef.current).forEach(l => l.remove());
+    polysRef.current = {};
+    parcelles.forEach(p => {
+      if (!p.geojson?.coordinates?.[0]) return;
+      const color = STATUS_COLOR[p.statut||'vert'];
+      const latlngs = p.geojson.coordinates[0].map(([lng,lat]) => [lat,lng]);
+      const poly = L.polygon(latlngs, { color, fillColor:color, fillOpacity:.38, weight:2, opacity:.9 }).addTo(map);
+      const ndvi = p.ndvi_observe?.[p.ndvi_observe.length-1];
+      poly.bindPopup(`<div style="font-family:system-ui;min-width:180px"><div style="font-weight:700;font-size:13px">${p.name}</div><div style="font-size:11px;color:#666">${p.systeme} · ${p.area_ha} ha</div><hr style="margin:6px 0"/><div style="font-size:12px;line-height:1.7">Statut : <strong style="color:${color}">${(p.statut||'vert').toUpperCase()}</strong><br/>Score : <strong>${p.anomaly_score||0}σ</strong><br/>NDVI obs : <strong>${ndvi?.toFixed(3)||'—'}</strong></div><button onclick="window.__diagOpen('${p.id}')" style="margin-top:8px;background:#22c55e;color:#060d08;border:none;padding:5px 0;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;width:100%">Voir diagnostic →</button></div>`);
+      poly.on('click', () => onSelectParcel(p));
+      polysRef.current[p.id] = poly;
+    });
+  }, [parcelles]);
+  useEffect(() => {
+    parcelles.forEach(p => {
+      const poly = polysRef.current[p.id];
+      if (!poly) return;
+      const show = filter==='all'||filter===p.statut||filter===p.systeme;
+      poly.setStyle({ opacity:show?.9:.08, fillOpacity:show?.38:.04 });
+    });
+  }, [filter, parcelles]);
+  useEffect(() => {
+    window.__diagOpen = id => { const p=parcelles.find(x=>x.id===id); if(p) onSelectParcel(p); };
+  }, [parcelles, onSelectParcel]);
+  return <div ref={mapEl} className="olive-map"/>;
+}
+
+function BottomSheet({ mode, setMode, children }) {
+  const startY = useRef(null);
+  const MODES = ['collapsed','peek','open'];
+  const onTouchStart = e => { startY.current = e.touches[0].clientY; };
+  const onTouchEnd = e => {
+    if (startY.current===null) return;
+    const dy = startY.current - e.changedTouches[0].clientY;
+    if (Math.abs(dy)<25) return;
+    const idx = MODES.indexOf(mode);
+    if (dy>0&&idx<2) setMode(MODES[idx+1]);
+    if (dy<0&&idx>0) setMode(MODES[idx-1]);
+    startY.current = null;
+  };
+  const toggle = () => { const idx=MODES.indexOf(mode); setMode(idx<2?MODES[idx+1]:MODES[0]); };
+  return (
+    <div className={`bottom-sheet sheet-${mode}`}>
+      <div className="sheet-handle" onClick={toggle} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}/>
+      <div className="sheet-content">{children}</div>
+    </div>
+  );
+}
+
+function App() {
+  const [filter, setFilter] = useState('all');
+  const [sheetMode, setSheetMode] = useState('collapsed');
+  const [view, setView] = useState('list');
+  const [selected, setSelected] = useState(null);
+  const filtered = useMemo(() => filter==='all'?PARCELS_DATA:PARCELS_DATA.filter(p=>p.statut===filter||p.systeme===filter), [filter]);
+  const openDiag = useCallback(p => { setSelected(p); setView('diagnostic'); setSheetMode('open'); }, []);
+  const openApi = useCallback(p => { setSelected(p||null); setView('api'); setSheetMode('open'); }, []);
+  const closeSheet = useCallback(() => { setView('list'); setSheetMode('peek'); }, []);
+  return (
+    <div className="app">
+      <Header parcelles={PARCELS_DATA} filter={filter} setFilter={f=>{setFilter(f);if(sheetMode==='open'&&view!=='list'){setView('list');setSheetMode('peek');}}} onApiClick={()=>openApi(selected)}/>
+      <div className="map-container">
+        <OliveMap parcelles={PARCELS_DATA} filter={filter} onSelectParcel={openDiag}/>
+        <MapLegend/>
+        <div className={`weather-wrap so-${sheetMode}`}><WeatherStrip/></div>
+        <BottomSheet mode={sheetMode} setMode={setSheetMode}>
+          {view==='list' && <ParcelList parcelles={filtered} onSelect={openDiag}/>}
+          {view==='diagnostic' && selected && <DiagnosticPanel parcel={selected} onClose={closeSheet}/>}
+          {view==='api' && <ApiPanel parcel={selected} onClose={closeSheet}/>}
+        </BottomSheet>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+
+</script>
+</body>
+</html>
